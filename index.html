@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CadenceLock — Keystroke Rhythm Authenticator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app" data-state="idle">
+    <header class="app-header">
+      <div class="brand">
+        <span class="status-dot" aria-hidden="true"></span>
+        <h1>CadenceLock</h1>
+        <span class="badge">Lite</span>
+      </div>
+      <p class="subtitle">
+        Biometric keystroke rhythm authentication powered by <code>performance.now()</code>.
+      </p>
+      <div class="header-controls">
+        <nav class="mode-tabs" aria-label="Authentication mode">
+          <button
+            type="button"
+            id="tab-enroll"
+            class="tab-btn active"
+            aria-pressed="true"
+          >
+            Enroll
+          </button>
+          <button
+            type="button"
+            id="tab-verify"
+            class="tab-btn"
+            aria-pressed="false"
+            disabled
+          >
+            Unlock
+          </button>
+        </nav>
+        <button
+          type="button"
+          id="btn-reset-profile"
+          class="btn btn-ghost"
+          disabled
+        >
+          Reset Profile
+        </button>
+      </div>
+    </header>
+
+    <!-- Enrollment Mode -->
+    <section id="section-enroll" class="card" aria-labelledby="enroll-heading">
+      <div class="card-header">
+        <h2 id="enroll-heading">1. Enrollment Mode</h2>
+        <output id="enroll-progress" class="pill" aria-live="polite">0 / 3</output>
+      </div>
+      <p class="hint">
+        Type your passphrase <strong>3 consecutive times</strong> with a natural rhythm. Paste is disabled.
+      </p>
+
+      <div class="rep-indicators" aria-hidden="true">
+        <span class="rep-dot" data-rep="1"></span>
+        <span class="rep-dot" data-rep="2"></span>
+        <span class="rep-dot" data-rep="3"></span>
+      </div>
+
+      <form id="enroll-form" autocomplete="off" novalidate>
+        <label for="enroll-input">Passphrase</label>
+        <div class="input-row">
+          <input
+            type="text"
+            id="enroll-input"
+            name="enrollPassphrase"
+            placeholder="e.g. script wars 2026"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" id="enroll-submit" class="btn btn-primary">
+            Record
+          </button>
+        </div>
+        <output id="enroll-feedback" class="feedback" aria-live="polite">
+          Enter your passphrase to start sample 1 of 3.
+        </output>
+      </form>
+    </section>
+
+    <!-- Unlock / Verification Mode -->
+    <section id="section-verify" class="card" aria-labelledby="verify-heading" hidden>
+      <div class="card-header">
+        <h2 id="verify-heading">2. Unlock Mode</h2>
+        <output id="verify-status" class="pill pill-idle" aria-live="polite">
+          LOCKED
+        </output>
+      </div>
+      <p class="hint">
+        Type your enrolled passphrase to verify both text and timing cadence.
+      </p>
+
+      <div class="controls-bar">
+        <div class="slider-group">
+          <label for="tolerance-slider">
+            Match Threshold:
+            <output id="tolerance-value" for="tolerance-slider">70%</output>
+          </label>
+          <input
+            type="range"
+            id="tolerance-slider"
+            name="tolerance"
+            min="40"
+            max="95"
+            step="1"
+            value="70"
+          />
+        </div>
+
+        <label class="toggle-label" for="mode-normalized">
+          <input type="checkbox" id="mode-normalized" />
+          <span>Normalized Rhythm Mode</span>
+        </label>
+      </div>
+
+      <form id="verify-form" autocomplete="off" novalidate>
+        <label for="verify-input">Verify Passphrase</label>
+        <div class="input-row">
+          <input
+            type="text"
+            id="verify-input"
+            name="verifyPassphrase"
+            placeholder="Type your enrolled passphrase"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" id="verify-submit" class="btn btn-primary">
+            Verify
+          </button>
+        </div>
+
+        <div class="score-readout">
+          <span class="score-label">Similarity Score</span>
+          <output id="verify-score" class="score-value" aria-live="polite">--%</output>
+        </div>
+
+        <output id="verify-feedback" class="feedback" aria-live="polite">
+          Ready to verify your typing cadence.
+        </output>
+      </form>
+    </section>
+
+    <!-- Visual Cadence Bar -->
+    <section id="section-cadence" class="card" aria-labelledby="cadence-heading">
+      <div class="card-header">
+        <h2 id="cadence-heading">3. Live Visual Cadence</h2>
+        <div class="legend" aria-hidden="true">
+          <span class="legend-item"><span class="swatch swatch-expected"></span> Expected</span>
+          <span class="legend-item"><span class="swatch swatch-actual"></span> Actual</span>
+        </div>
+      </div>
+
+      <div id="cadence-bars" class="cadence-bars" role="region" aria-label="Expected versus actual keystroke intervals">
+        <p class="empty-state">Enroll a passphrase to visualize inter-keystroke intervals.</p>
+      </div>
+    </section>
+
+    <!-- Optional Attempt History Log -->
+    <section id="section-history" class="card" aria-labelledby="history-heading">
+      <div class="card-header">
+        <h2 id="history-heading">4. Attempt History</h2>
+        <span class="hint-inline">Last 5 attempts</span>
+      </div>
+      <ol id="history-list" class="history-list">
+        <li class="empty-state">No unlock attempts recorded yet.</li>
+      </ol>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
